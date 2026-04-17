@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autoclave Troubleshooting</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-dark: #532A8C;
+            --brand-muted: #9D8ABB;
+            --brand-success: #7ABF49;
+            --brand-success-muted: #96BF78;
+            --brand-light: #F2F2F2;
+            --brand-accent: #C3ACE8;
+        }
+
+        body {
+            font-family: 'Open Sans', Arial, sans-serif;
+            background-color: #ffffff;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .activity-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Left Side: Manufacturer's Instructions */
+        .ifu-panel {
+            flex: 1 1 350px;
+            background-color: var(--brand-light);
+            border-top: 5px solid var(--brand-dark);
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .ifu-panel h2 {
+            color: var(--brand-dark);
+            margin-top: 0;
+            font-size: 1.4rem;
+            border-bottom: 2px solid var(--brand-accent);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+
+        .ifu-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .ifu-table th, .ifu-table td {
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--brand-light);
+            font-size: 0.95rem;
+        }
+
+        .ifu-table th {
+            background-color: var(--brand-accent);
+            color: var(--brand-dark);
+            font-weight: 700;
+        }
+
+        .ifu-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .error-code {
+            font-family: monospace;
+            font-weight: bold;
+            color: var(--brand-dark);
+            background: var(--brand-light);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* Right Side: Interactive Scenarios */
+        .interactive-panel {
+            flex: 2 1 450px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .scenario-card {
+            background: #fff;
+            border: 2px solid var(--brand-muted);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .scenario-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+
+        .scenario-text strong {
+            color: var(--brand-dark);
+        }
+
+        .controls-wrapper {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        /* Rolling Barrel UI */
+        .barrel-container {
+            display: flex;
+            align-items: center;
+            background-color: var(--brand-light);
+            border: 2px solid var(--brand-accent);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .barrel-display {
+            width: 80px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-family: monospace;
+            font-weight: bold;
+            color: var(--brand-dark);
+            padding: 8px 0;
+            background: #fff;
+            user-select: none;
+        }
+
+        .barrel-arrows {
+            display: flex;
+            flex-direction: column;
+            background-color: var(--brand-accent);
+        }
+
+        .arrow-btn {
+            background: transparent;
+            border: none;
+            color: var(--brand-dark);
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background-color 0.2s;
+        }
+
+        .arrow-btn:hover {
+            background-color: var(--brand-muted);
+            color: #fff;
+        }
+
+        .arrow-btn:active {
+            background-color: var(--brand-dark);
+        }
+
+        /* Check Button & Feedback */
+        .check-btn {
+            background-color: var(--brand-dark);
+            color: #FFFFFF;
+            border: none;
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Open Sans', Arial, sans-serif;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .check-btn:hover {
+            opacity: 0.9;
+        }
+
+        .feedback {
+            font-size: 0.95rem;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feedback.correct {
+            color: var(--brand-success);
+            opacity: 1;
+        }
+
+        .feedback.incorrect {
+            color: #d9534f; /* Standard red for error, distinct from brand colors for clarity */
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="activity-container">
+        <!-- Manufacturer IFU Panel -->
+        <div class="ifu-panel">
+            <h2>Manufacturer Instructions for Use</h2>
+            <p style="font-size: 0.9rem; margin-top: 0; color: #555;">Refer to this guide to identify autoclave warning codes.</p>
+            <table class="ifu-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Description or cause</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="error-code">E01</span></td>
+                        <td>Door seal is compromised or not locked.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="error-code">E02</span></td>
+                        <td>Insufficient distilled water in the reservoir.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="error-code">E03</span></td>
+                        <td>Chamber over-temperature detected.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="error-code">E04</span></td>
+                        <td>Pressure drop or vacuum leak.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="error-code">E05</span></td>
+                        <td>Power interruption during an active cycle.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Interactive Scenarios Panel -->
+        <div class="interactive-panel">
+            
+            <!-- Scenario 1 -->
+            <div class="scenario-card" data-answer="E01">
+                <p class="scenario-text"><strong>Scenario 1:</strong> A cycle is initiated, but immediately aborts. The autoclave emits a continuous beep, and the front locking handle feels slightly loose.</p>
+                <div class="controls-wrapper">
+                    <div class="barrel-container">
+                        <div class="barrel-display" id="display-1">---</div>
+                        <div class="barrel-arrows">
+                            <button class="arrow-btn up" onclick="spinBarrel(1, 1)">&#9650;</button>
+                            <button class="arrow-btn down" onclick="spinBarrel(1, -1)">&#9660;</button>
+                        </div>
+                    </div>
+                    <button class="check-btn" onclick="checkAnswer(1)">Check Answer</button>
+                    <span class="feedback" id="feedback-1"></span>
+                </div>
+            </div>
+
+            <!-- Scenario 2 -->
+            <div class="scenario-card" data-answer="E02">
+                <p class="scenario-text"><strong>Scenario 2:</strong> The sterilisation cycle stops five minutes into the heating phase. The fill tank indicator light is flashing.</p>
+                <div class="controls-wrapper">
+                    <div class="barrel-container">
+                        <div class="barrel-display" id="display-2">---</div>
+                        <div class="barrel-arrows">
+                            <button class="arrow-btn up" onclick="spinBarrel(2, 1)">&#9650;</button>
+                            <button class="arrow-btn down" onclick="spinBarrel(2, -1)">&#9660;</button>
+                        </div>
+                    </div>
+                    <button class="check-btn" onclick="checkAnswer(2)">Check Answer</button>
+                    <span class="feedback" id="feedback-2"></span>
+                </div>
+            </div>
+
+            <!-- Scenario 3 -->
+            <div class="scenario-card" data-answer="E05">
+                <p class="scenario-text"><strong>Scenario 3:</strong> During the drying phase, a brief power fluctuation occurs in the clinic. The autoclave screen resets to the main menu.</p>
+                <div class="controls-wrapper">
+                    <div class="barrel-container">
+                        <div class="barrel-display" id="display-3">---</div>
+                        <div class="barrel-arrows">
+                            <button class="arrow-btn up" onclick="spinBarrel(3, 1)">&#9650;</button>
+                            <button class="arrow-btn down" onclick="spinBarrel(3, -1)">&#9660;</button>
+                        </div>
+                    </div>
+                    <button class="check-btn" onclick="checkAnswer(3)">Check Answer</button>
+                    <span class="feedback" id="feedback-3"></span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Possible values for the rolling barrel
+        const errorCodes = ['---', 'E01', 'E02', 'E03', 'E04', 'E05'];
+        
+        // State to keep track of current index for each scenario
+        const barrelState = {
+            1: 0,
+            2: 0,
+            3: 0
+        };
+
+        // Function to handle the barrel spin
+        function spinBarrel(scenarioId, direction) {
+            let currentIndex = barrelState[scenarioId];
+            
+            // Calculate new index with wrap-around
+            currentIndex += direction;
+            if (currentIndex >= errorCodes.length) {
+                currentIndex = 0;
+            } else if (currentIndex < 0) {
+                currentIndex = errorCodes.length - 1;
+            }
+            
+            // Update state and UI
+            barrelState[scenarioId] = currentIndex;
+            document.getElementById(`display-${scenarioId}`).innerText = errorCodes[currentIndex];
+            
+            // Clear feedback when they change their answer
+            const feedbackEl = document.getElementById(`feedback-${scenarioId}`);
+            feedbackEl.className = 'feedback';
+            feedbackEl.innerText = '';
+        }
+
+        // Function to check if the selected answer is correct
+        function checkAnswer(scenarioId) {
+            const selectedCard = document.querySelector(`.scenario-card:nth-child(${scenarioId})`);
+            const correctAnswer = selectedCard.getAttribute('data-answer');
+            const currentSelection = errorCodes[barrelState[scenarioId]];
+            const feedbackEl = document.getElementById(`feedback-${scenarioId}`);
+
+            if (currentSelection === '---') {
+                feedbackEl.innerText = 'Please select an error code.';
+                feedbackEl.className = 'feedback incorrect';
+            } else if (currentSelection === correctAnswer) {
+                feedbackEl.innerHTML = '&#10004; Correct.';
+                feedbackEl.className = 'feedback correct';
+            } else {
+                feedbackEl.innerText = 'Incorrect. Please try again.';
+                feedbackEl.className = 'feedback incorrect';
+            }
+        }
+    </script>
+
+</body>
+</html>
